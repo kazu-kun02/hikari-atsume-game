@@ -69,7 +69,7 @@ function submitScore(playerId, nickname, score) {
       targetRow = sheet.getLastRow() + 1;
       targetRange = sheet.getRange(targetRow, 1, 1, LEADERBOARD_HEADERS.length);
     }
-    targetRange.getRange(1, 1, 1, 3).setNumberFormat("@");
+    sheet.getRange(targetRow, 1, 1, 3).setNumberFormat("@");
     targetRange.setValues([row]);
 
     var entries = getSortedEntries_();
