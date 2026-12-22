@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「ひかりあつめゲーム」データ削除ツール</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e8dcc8 0%, #d8c8b0 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    color: #5a4a2f;
+  }
+  .card {
+    background: rgba(255,253,245,.95);
+    border: 3px solid #d0a868;
+    border-radius: 24px;
+    max-width: 460px; width: 100%;
+    padding: 30px 26px 26px;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(90,60,20,.25);
+  }
+  h1 { font-size: 20px; color: #a05a10; margin-bottom: 14px; }
+  p { font-size: 14px; line-height: 1.9; color: #6b5322; margin-bottom: 10px; }
+  .warn {
+    background: #ffe9d8; border: 2px dashed #e8904a; border-radius: 14px;
+    padding: 10px 14px; margin: 14px 0;
+    font-size: 13px; font-weight: bold; color: #9a4f0a; text-align: left;
+  }
+  .found {
+    background: #eaf6dd; border: 2px solid #8cb85a; border-radius: 14px;
+    padding: 10px 14px; margin: 14px 0;
+    font-size: 13px; color: #4e7a2e; text-align: left; font-weight: bold;
+  }
+  .error {
+    background: #ffe3e0; border: 2px solid #d4503a; border-radius: 14px;
+    padding: 10px 14px; margin: 14px 0;
+    font-size: 13px; color: #8a1f0a; text-align: left; font-weight: bold;
+  }
+  button {
+    font-size: 15px; font-weight: bold; padding: 12px 26px;
+    border-radius: 999px; cursor: pointer; margin: 6px 6px 0;
+    transition: transform .12s, box-shadow .12s;
+    font-family: inherit;
+  }
+  button:hover { transform: translateY(-2px); }
+  .danger {
+    border: 2px solid #d4503a;
+    background: linear-gradient(135deg, #ffdcd2, #ff9f8a);
+    color: #8a1f0a;
+    box-shadow: 0 4px 12px rgba(212,80,58,.3);
+  }
+  .danger:disabled { opacity: .45; cursor: default; transform: none; }
+  .safe {
+    border: 2px solid #b9a678; background: #fff; color: #6b5322;
+  }
+  .done {
+    font-size: 18px; font-weight: bold; color: #4e7a2e; margin: 16px 0 6px;
+  }
+  .small { font-size: 12px; color: #a3823f; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🗑 「ひかりあつめゲーム」データ削除ツール</h1>
+    <p>このページは「ひかりあつめゲーム」の<br>セーブデータをまるごと消すための専用ツールだよ。</p>
+    <p class="small">ゲーム本体と同じサイト（URLの https/http とドメインが同じ）で開いてね。</p>
+
+    <div id="stateArea">
+      <div class="warn">
+        ⚠️ 消すと元に戻せないよ：<br>
+        ・あつめた光・ぜんぶの歴史<br>
+        ・3つの世界の庭（植物・かずくんりゅうも）<br>
+        ・🌟 おもいでの光・タップれんしゅう<br>
+        ・解放した世界・表示方法・効果音と音量の設定<br>
+        ・ランキングに使うあなたのID<br>
+        これらが<b>ぜんぶ</b>消えるよ。
+      </div>
+      <div class="warn">
+        🏅 Supabaseに登録したランキング記録は消えないよ。<br>
+        セーブを消すと新しいIDになるので、前の記録は新しいIDでは更新できなくなるよ。
+      </div>
+      <div id="found" class="found" style="display:none"></div>
+      <div id="nofound" class="small" style="margin:14px 0;">🔍 セーブデータが見つからないときは「削除する」を押しても安全だよ（何も起きない）。</div>
+      <div id="storageError" class="error" style="display:none"></div>
+      <button class="danger" id="deleteBtn">🗑 データを完全に消す</button>
+      <br><span class="small">押したあとにもう一度確認するから安心してね</span>
+    </div>
+
+    <div id="confirmArea" style="display:none">
+      <p><b>本当に消す？</b> この操作は取り消せないよ🙇</p>
+      <button class="danger" id="yesBtn">うん、ぜんぶ消す</button>
+      <button class="safe" id="noBtn">やっぱりやめる</button>
+    </div>
+
+    <div id="doneArea" style="display:none">
+      <div class="done">✅ セーブデータを消したよ！</div>
+      <p class="small">「ひかりあつめゲーム」を開き直すと、<br>0光・庭なし・おもいでの光なし・効果音ONで遊べるよ。<br>新しいランキングIDはゲームを開いたときに作られるよ。</p>
+      <button class="safe" id="recheckBtn">もう一度チェックする</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var SAVE_KEY = "hikari-atsume-game-v4";
+
+  var stateArea = document.getElementById("stateArea");
+  var confirmArea = document.getElementById("confirmArea");
+  var doneArea = document.getElementById("doneArea");
+  var foundEl = document.getElementById("found");
+  var nofoundEl = document.getElementById("nofound");
+  var storageErrorEl = document.getElementById("storageError");
+  var deleteBtn = document.getElementById("deleteBtn");
+
+  function safeCount(value) {
+    var number = Number(value);
+    return isFinite(number) ? Math.floor(number) : 0;
+  }
+
+  function checkData() {
+    var raw;
+    try {
+      raw = localStorage.getItem(SAVE_KEY);
+    } catch (e) {
+      throw new Error("このページからセーブデータを確認できないよ。ゲーム本体と同じウェブサイトで開いているか確認してね。");
+    }
+
+    if (raw !== null) {
+      var summary;
+      try {
+        var d = JSON.parse(raw);
+        var info = [];
+        if (d.s && typeof d.s === "object") {
+          info.push("あつめた光：" + safeCount(d.s.light));
+          info.push("ぜんぶの歴史：" + safeCount(d.s.allTotal));
+          info.push("おもいでの光：" + safeCount(d.s.memory));
+          info.push("リセット回数：" + safeCount(d.s.resets));
+          info.push("効果音：" + (d.s.sound === false ? "オフ🔇" : "オン🔊"));
+          var volume = typeof d.s.volume === "number" && isFinite(d.s.volume) ? d.s.volume : 1;
+          info.push("音量：" + Math.round(Math.max(0, Math.min(1, volume)) * 100) + "%");
+          info.push("ランキングID：" + (typeof d.s.playerId === "string" && d.s.playerId ? "保存済み" : "未設定"));
+          if (d.s.world2Unlocked) info.push("第2の世界：解放済み🌌");
+          if (d.s.world3Unlocked) info.push("第3の世界（異界）：解放済み🗺️");
+        }
+        if (d.o && typeof d.o === "object") {
+          var worlds = [
+            { id: "1", name: "第1の世界" },
+            { id: "2", name: "第2の世界" },
+            { id: "3", name: "第3の世界（異界）" }
+          ];
+          var legacyGarden = d.o.dandelion !== undefined || d.o.tan !== undefined;
+          worlds.forEach(function (world) {
+            var garden = legacyGarden ? (world.id === "1" ? d.o : null) : d.o[world.id];
+            if (!garden || typeof garden !== "object") return;
+            var total = 0;
+            Object.keys(garden).forEach(function (key) {
+              if (typeof garden[key] === "number" && isFinite(garden[key])) total += garden[key];
+            });
+            info.push(world.name + "の庭：" + safeCount(total) + "個");
+          });
+        }
+        summary = info.length
+          ? "📦 セーブデータが見つかったよ：<br>" + info.join("<br>")
+          : "📦 セーブデータが見つかったよ（中身の確認はできなかったけど、消せるよ）";
+      } catch (e) {
+        summary = "📦 セーブデータが見つかったよ（中身の確認はできなかったけど、消せるよ）";
+      }
+      foundEl.innerHTML = summary;
+      foundEl.style.display = "block";
+      nofoundEl.style.display = "none";
+      storageErrorEl.style.display = "none";
+      deleteBtn.disabled = false;
+      return true;
+    }
+    foundEl.style.display = "none";
+    nofoundEl.style.display = "block";
+    storageErrorEl.style.display = "none";
+    deleteBtn.disabled = false;
+    return false;
+  }
+
+  function showStorageError(error) {
+    storageErrorEl.textContent = "⚠️ " + error.message;
+    storageErrorEl.style.display = "block";
+    deleteBtn.disabled = true;
+  }
+
+  function erase() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+      if (localStorage.getItem(SAVE_KEY) !== null) {
+        throw new Error("セーブデータが残っているため、削除を確認できなかったよ。");
+      }
+    } catch (e) {
+      if (e.message && e.message.indexOf("セーブデータが残っている") === 0) throw e;
+      throw new Error("セーブデータを削除できなかったよ。ゲーム本体と同じウェブサイトで開いているか確認してね。");
+    }
+    checkData();
+  }
+
+  document.getElementById("deleteBtn").addEventListener("click", function () {
+    stateArea.style.display = "none";
+    confirmArea.style.display = "block";
+  });
+  document.getElementById("noBtn").addEventListener("click", function () {
+    confirmArea.style.display = "none";
+    stateArea.style.display = "block";
+  });
+  document.getElementById("yesBtn").addEventListener("click", function () {
+    try {
+      erase();
+      confirmArea.style.display = "none";
+      doneArea.style.display = "block";
+    } catch (e) {
+      confirmArea.style.display = "none";
+      stateArea.style.display = "block";
+      showStorageError(e);
+    }
+  });
+  document.getElementById("recheckBtn").addEventListener("click", function () {
+    doneArea.style.display = "none";
+    stateArea.style.display = "block";
+    try {
+      checkData();
+    } catch (e) {
+      showStorageError(e);
+    }
+  });
+
+  try {
+    checkData();
+  } catch (e) {
+    showStorageError(e);
+  }
+})();
+</script>
+</body>
+</html>
