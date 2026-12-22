@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ひかりあつめゲーム ☀</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;min-height:100vh;color:#5a4a2f;background:linear-gradient(180deg,#aee3f7,#d8f3fb 35%,#fdf6e3 75%,#fff8e1);overflow-x:hidden}
+body.w2{background:linear-gradient(180deg,#2b2a55,#4a3f7a 30%,#7a5f9e 65%,#c98bb8);color:#f3ecd8}
+body.w3{background:linear-gradient(180deg,#1a0a33,#4d1a66 30%,#8a2a7a 65%,#e877b8);color:#fce8ff}
+h1{font-size:clamp(24px,5vw,38px);color:#e8960a;text-shadow:0 2px 0 #fff,0 4px 10px rgba(232,150,10,.25);text-align:center}
+body.w2 h1,body.w3 h1{color:#ffd86e;text-shadow:0 2px 3px rgba(0,0,0,.4)}
+.sub{text-align:center;font-size:13px;color:#a3823f;margin-top:4px}
+body.w2 .sub,body.w3 .sub{color:#cdb9e8}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:60px;filter:blur(1px);animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.c1{width:120px;height:36px;top:8%;animation-duration:70s}
+.c1::before{width:50px;height:50px;top:-22px;left:18px}
+.c1::after{width:36px;height:36px;top:-14px;left:58px}
+.c2{width:90px;height:28px;top:18%;animation-duration:95s;animation-delay:-40s;opacity:.8}
+.c2::before{width:38px;height:38px;top:-17px;left:14px}
+.c2::after{width:28px;height:28px;top:-11px;left:44px}
+@keyframes drift{from{left:-140px}to{left:110vw}}
+body.w2 .cloud,body.w3 .cloud{background:rgba(255,255,255,.35)}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 40px;position:relative;z-index:1}
+.sb{margin:16px auto;padding:12px 20px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;border-radius:20px;background:rgba(255,255,255,.72);border:2px solid rgba(255,214,102,.8);backdrop-filter:blur(4px)}
+body.w2 .sb,body.w3 .sb{background:rgba(40,30,70,.75);border-color:rgba(180,150,255,.6)}
+.st{text-align:center}
+.st .n{font-size:clamp(18px,3.4vw,28px);font-weight:bold;color:#d47f06}
+.st .l{font-size:11px;color:#a3823f}
+body.w2 .st .n,body.w3 .st .n{color:#ffd86e}
+body.w2 .st .l,body.w3 .st .l{color:#cdb9e8}
+.chips{text-align:center}
+.chip{display:inline-block;margin:8px 3px 0;font-weight:bold;font-size:12px;border-radius:999px;padding:4px 12px;background:linear-gradient(135deg,#fff2c0,#ffd76e);border:2px solid #f0b83a;color:#8a5f0a}
+.chip.pr{background:linear-gradient(135deg,#ffe7d0,#ffb98a);border-color:#e8904a;color:#9a4f0a}
+body.w2 .chip,body.w3 .chip{background:linear-gradient(135deg,#6a55a8,#9b7fd4);border-color:#c9b3ef;color:#fff}
+.td{margin:10px auto;max-width:800px;text-align:center;font-size:12px;line-height:1.7;background:rgba(255,255,255,.55);border:1px dashed rgba(216,180,100,.6);border-radius:12px;padding:5px 12px;color:#8a7340}
+body.w2 .td,body.w3 .td{background:rgba(45,38,80,.6);color:#cdb9e8;border-color:rgba(180,150,255,.4)}
+.gates{text-align:center;max-width:800px;margin:12px auto 0}
+.gate{display:block;margin:8px auto;max-width:800px;width:calc(100% - 16px);font-size:13px;font-weight:bold;padding:9px 16px;border-radius:999px;border:2px solid #9b7fd4;background:linear-gradient(135deg,#efe6ff,#d9c8ff);color:#5a3f9a;cursor:pointer;font-family:inherit}
+.gate:disabled{opacity:.55}
+body.w2 .gate,body.w3 .gate{background:linear-gradient(135deg,#6a55a8,#9b7fd4);color:#fff}
+body.w3 .gate{border-color:#e89bff;background:linear-gradient(135deg,#8a2a8a,#c85ac8)}
+.sun-a{text-align:center;margin:26px 0}
+.sunb{position:relative;width:clamp(150px,34vw,200px);height:clamp(150px,34vw,200px);border:none;cursor:pointer;transition:transform .08s;touch-action:pan-x pan-y;-webkit-touch-callout:none}
+.sunb:active{transform:scale(.93)}
+.rays{position:absolute;inset:-20%;animation:spin 30s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ray{position:absolute;top:50%;left:50%;width:9px;height:44%;margin-left:-4px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,196,60,.95),rgba(255,196,60,0));border-radius:9px}
+body.w2 .ray,body.w3 .ray{background:linear-gradient(180deg,rgba(240,220,255,.8),rgba(240,220,255,0))}
+.core{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff6c8,#ffd94d 42%,#ffb62e 78%,#ff9f26);box-shadow:0 0 34px 10px rgba(255,205,80,.55),0 0 90px 30px rgba(255,205,80,.22);animation:br 4.5s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+body.w2 .core{background:radial-gradient(circle at 38% 34%,#fff,#e8ecf7 38%,#c7cede 72%,#aab3cc);box-shadow:0 0 34px 10px rgba(220,228,255,.5),0 0 90px 30px rgba(220,228,255,.2)}
+body.w3 .core{background:radial-gradient(circle at 38% 34%,#fff0ff,#e88aff 40%,#b03cff 75%,#7a1fd4);box-shadow:0 0 34px 10px rgba(230,120,255,.6),0 0 90px 30px rgba(200,80,255,.25),inset -8px -10px 22px rgba(90,10,160,.4)}
+.face{position:absolute;inset:12%;display:grid;place-items:center;font-size:clamp(36px,8vw,48px);pointer-events:none}
+.hint{text-align:center;font-size:13px;color:#a3823f;margin-top:12px;line-height:1.7;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{opacity:.9}50%{opacity:.6}}
+body.w2 .hint,body.w3 .hint{color:#cdb9e8}
+.gt{text-align:center;font-size:16px;font-weight:bold;margin:26px 0 10px;color:#6b8a3a}
+body.w2 .gt,body.w3 .gt{color:#d8c9f5}
+.ga{max-width:800px;margin:0 auto;border-radius:22px;padding:22px 16px;min-height:90px;border:2px solid rgba(150,190,110,.6);background:radial-gradient(120% 60px at 50% 0%,rgba(255,236,170,.55),transparent 70%),linear-gradient(#cfeaa4,#a8d178)}
+body.w2 .ga{border-color:rgba(180,150,255,.5);background:radial-gradient(120% 60px at 50% 0%,rgba(255,230,180,.25),transparent 70%),linear-gradient(#3e3468,#5c4a90)}
+body.w3 .ga{border-color:rgba(255,150,255,.5);background:radial-gradient(120% 60px at 50% 0%,rgba(255,180,255,.3),transparent 70%),linear-gradient(#3a0a5e,#7a2a9e)}
+.ge{text-align:center;font-size:13px;color:#7a9a4e;padding:20px 8px;line-height:1.8}
+body.w2 .ge,body.w3 .ge{color:#b7a6dd}
+.pl{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px 12px}
+.sp{font-size:clamp(22px,4.6vw,30px);line-height:1;animation:spr .5s cubic-bezier(.2,1.4,.4,1) backwards,sw 3.2s ease-in-out infinite;animation-delay:0s,.5s}
+@keyframes spr{from{transform:scale(0);opacity:0}}
+@keyframes sw{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+.pb{font-size:11px;font-weight:bold;color:#fff;background:#7ba34a;border-radius:999px;padding:2px 8px;vertical-align:super}
+body.w2 .pb{background:#7a5fc0}body.w3 .pb{background:#a04ad4}
+.stt{text-align:center;font-size:16px;font-weight:bold;margin:30px 0 12px;color:#8a6a2e}
+body.w2 .stt,body.w3 .stt{color:#d8c9f5}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:800px;margin:0 auto}
+.it{position:relative;text-align:left;background:rgba(255,255,255,.78);border:2px solid rgba(255,214,102,.55);border-radius:16px;padding:12px 14px;cursor:pointer;font-family:inherit;transition:transform .12s;touch-action:manipulation}
+.it:hover:not(:disabled){transform:translateY(-2px)}
+.it:disabled{opacity:.45;cursor:default}
+body.w2 .it,body.w3 .it{background:rgba(50,40,85,.82);border-color:rgba(180,150,255,.45)}
+body.w3 .it{border-color:rgba(255,150,255,.5);background:rgba(70,25,110,.85)}
+.it .tp{display:flex;gap:8px;align-items:center;margin-bottom:5px}
+.it .ic{font-size:26px}.it .nm{font-weight:bold;font-size:14px;color:#6b5322}
+body.w2 .it .nm,body.w3 .it .nm{color:#f3ecd8}
+.it .ds{font-size:11px;color:#9a7d43;line-height:1.5}
+body.w2 .it .ds,body.w3 .it .ds{color:#b7a6dd}
+.it .pd{margin-top:6px;background:#f2fbee;border:1px solid #bcd9a0;border-radius:9px;padding:4px 9px;font-size:11px;color:#4e7a2e;line-height:1.6}
+body.w2 .it .pd,body.w3 .it .pd{background:rgba(60,50,100,.7);border-color:#8d74c9;color:#cfe8b0}
+.it .cs{font-size:12px;color:#d47f06;font-weight:bold;margin-top:6px}
+body.w2 .it .cs,body.w3 .it .cs{color:#ffd86e}
+.it .ow{position:absolute;top:8px;right:10px;background:#ffd666;color:#7a5a10;font-size:11px;font-weight:bold;border-radius:999px;padding:1px 9px}
+.ft{text-align:center;margin:32px 0 40px;font-size:12px;color:#b09457}
+body.w2 .ft,body.w3 .ft{color:#b7a6dd}
+.ft button{font-size:12px;margin:5px 3px 0;padding:7px 14px;border:2px solid #e8a44a;border-radius:999px;background:linear-gradient(135deg,#fff3cf,#ffd98a);color:#8a5f0a;font-weight:bold;cursor:pointer;font-family:inherit}
+body.w2 .ft button,body.w3 .ft button{border-color:#9b7fd4;background:linear-gradient(135deg,#503f85,#6a55a8);color:#ffd86e}
+.mb{position:fixed;inset:0;z-index:80;background:rgba(50,40,20,.45);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(2px)}
+.mb.on{display:flex}
+/* 確認画面（モーダル）は世界に関係なく常に第1の世界と同じ配色で固定 */
+.md{background:linear-gradient(180deg,#fffdf5,#fff4d8);border:3px solid #f0c060;border-radius:22px;max-width:410px;width:100%;padding:24px 20px;text-align:center;color:#6b5322}
+.md h2{font-size:18px;color:#a06a10;margin-bottom:10px}
+.md p{font-size:13px;color:#6b5322;line-height:1.8;margin-bottom:8px}
+.md b{color:#9a6a10}
+.md span{color:#a3823f}
+.md .gn{background:#fff0be;border:2px dashed #e8b050;border-radius:12px;padding:8px;margin:10px 0 12px;font-size:13px;color:#8a5f0a;font-weight:bold}
+.md .gn span{color:#a07a20}
+.md .rw{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.md button{font-size:13px;font-weight:bold;padding:9px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
+.yes{border:2px solid #e8a44a;background:linear-gradient(135deg,#fff3cf,#ffd98a);color:#8a5f0a}
+.no{border:2px solid #b9a678;background:#fff;color:#6b5322}
+.settings-divider{border:0;border-top:1px solid #ddcda9;margin:16px 0 12px}
+.volume-settings{text-align:left}
+.volume-settings h3,.number-settings h3{font-size:15px;color:#8a5f0a;margin:0 0 8px}
+.volume-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.volume-row input{flex:1;accent-color:#e8a44a}
+.volume-row output{min-width:42px;text-align:right;font-weight:bold}
+.player-id{margin-top:16px;padding-top:10px;border-top:1px solid #ddcda9;text-align:center;font-size:10px;line-height:1.5;color:#a3823f;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.pop{position:fixed;z-index:50;pointer-events:none;font-weight:bold;color:#e8940a;text-shadow:0 1px 0 #fff;animation:pf 1s ease-out forwards}
+body.w2 .pop,body.w3 .pop{color:#ffd86e;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+@keyframes pf{to{opacity:0;transform:translate(-50%,-160%) scale(1.25)}}
+.spark{position:fixed;z-index:49;pointer-events:none;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffc93d);animation:sf .7s ease-out forwards}
+body.w2 .spark{background:radial-gradient(circle,#fff,#c7cede)}
+body.w3 .spark{background:radial-gradient(circle,#fff,#e88aff)}
+@keyframes sf{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+.snd{position:fixed;top:12px;right:12px;z-index:70;width:42px;height:42px;border-radius:50%;border:2px solid rgba(160,130,70,.5);background:rgba(255,255,255,.85);font-size:18px;cursor:pointer;font-family:inherit;display:grid;place-items:center;touch-action:manipulation}
+body.w2 .snd,body.w3 .snd{background:rgba(45,38,80,.85);border-color:rgba(180,150,255,.6)}
+.rank-btn{right:62px}
+.cart-btn{right:112px}
+.rank-modal{max-width:620px;max-height:90vh;overflow:auto}
+.bulk-modal{max-width:460px;max-height:90vh;overflow:auto}
+.bulk-field{display:block;text-align:left;margin:12px 0 4px;font-size:13px;font-weight:bold}
+.bulk-select,.bulk-quantity{width:100%;font:inherit;padding:10px 12px;border:2px solid #d6bd82;border-radius:10px;background:#fff;color:#5a4a2f}
+.bulk-quote{min-height:1.6em;font-size:13px;font-weight:bold;color:#6b5322}
+.bulk-status{min-height:1.6em;font-size:13px;color:#6b5322;line-height:1.6}
+.bulk-status.is-error{color:#b33a24;font-weight:bold}
+.rank-list{margin:12px 0;text-align:left;max-height:44vh;overflow:auto;background:rgba(255,255,255,.7);border:1px solid #e8c879;border-radius:12px}
+.rank-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(200,170,110,.3);font-size:13px}
+.rank-row:last-child{border-bottom:0}
+.rank-place{font-weight:bold;color:#a06a10}
+.rank-name{overflow-wrap:anywhere}
+.rank-score{font-weight:bold;text-align:right}
+.rank-form{display:none;margin:12px 0;text-align:left}
+.rank-form label{display:block;font-size:13px;font-weight:bold;margin:8px 0 4px}
+.rank-form input{width:100%;font:inherit;padding:10px 12px;border:2px solid #d6bd82;border-radius:10px;background:#fff}
+.rank-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rank-status{min-height:1.6em;font-size:13px;color:#6b5322;line-height:1.6}
+.rank-result{display:none;background:#eaf6dd;border:2px solid #8cb85a;border-radius:12px;padding:12px;margin:12px 0;color:#4e7a2e;font-weight:bold}
+@media(max-width:480px){.rank-row{grid-template-columns:40px minmax(0,1fr)}.rank-score{grid-column:2;text-align:left}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(90,74,47,.9);color:#ffe9b0;padding:9px 18px;border-radius:999px;font-size:13px;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.lg{white-space:normal;max-width:330px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<button class="snd" id="numFmtBtn" aria-label="設定" title="設定">⚙️</button>
+<button class="snd rank-btn" id="rankBtn" aria-label="ランキング" title="ランキング">🏅</button>
+<button class="snd cart-btn" id="bulkBuyBtn" aria-label="まとめ買い" title="まとめ買い">🛒</button>
+<div class="sky">
+<div class="cloud c1"></div><div class="cloud c2"></div><div id="stars"></div>
+</div>
+<div class="wrap">
+<header><h1 id="ttl">☀ ひかりあつめゲーム 🌱</h1><div class="sub" id="sub2">太陽をタップして、やさしく輝く光をあつめよう</div></header>
+<div class="sb">
+<div class="st"><div class="n" id="li">0</div><div class="l">✨ あつめた光</div></div>
+<div class="st"><div class="n" id="rs">0/s</div><div class="l">🌿 光の流れ</div></div>
+<div class="st"><div class="n" id="cp">+1</div><div class="l">👆 1タップの光</div></div>
+<div class="st"><div class="n" id="tt">0</div><div class="l">🏮 いまの朝の合計</div></div>
+<div class="st"><div class="n" id="at">0</div><div class="l">🏆 ぜんぶの歴史</div></div>
+</div>
+<div class="chips"><span class="chip pr" id="cP" style="display:none"></span><span class="chip" id="cM" style="display:none"></span></div>
+<div class="td" id="td"></div>
+<div class="gates">
+<button class="gate" id="gW1" style="display:none"></button>
+<button class="gate" id="gW2" style="display:none"></button>
+<button class="gate" id="gW3" style="display:none"></button>
+</div>
+<div class="sun-a">
+<button class="sunb" id="sun" aria-label="タップ">
+<div class="rays" id="rays"></div><div class="core"></div><div class="face" id="fc">☀️</div>
+</button>
+<div class="hint">たくさんタップして、たくさん育てるほど、<br>じょうずになって どんどん光があつまるよ 💪</div>
+</div>
+<div class="gt" id="gt">🏡 あなたの庭</div>
+<div class="ga" id="ga"></div>
+<div class="stt" id="stt">🌱 光をつかって、自然をそだてよう</div>
+<div class="shop" id="shop"></div>
+<div class="ft">
+ひかりは自動でセーブされます ☺ 閉じている間も、庭のみんなは頑張ってるよ 🌙<br>
+<button id="exb">💾 セーブデータを書き出す</button><button id="imb">📂 セーブデータを読み込む</button><br>
+<button id="rsb">🌅 あたらしい朝をむかえる（リセット）</button>
+</div>
+</div>
+<input type="file" id="imp" accept=".json" style="display:none">
+<div class="mb" id="mb"><div class="md">
+<h2>🌅 あたらしい朝をむかえる？</h2>
+<p>あつめた光や、<b>ぜんぶの世界の庭</b>は はじめにもどるけど…<br>これまでのひかりは「<b>おもいでの光</b>」にかわるよ。</p>
+<div class="gn" id="gi"></div>
+<p style="font-size:12px">おもいでの光 1つにつき → タップの光と光の流れが ＋10%！</p>
+<div class="rw"><button class="yes" id="ry">あたらしい朝へ ☀</button><button class="no" id="rn">やめる</button></div>
+</div></div>
+<div class="mb" id="tv"><div class="md">
+<h2 id="tvT">🌌 旅だつ？</h2>
+<p id="tvD"></p>
+<div class="rw"><button class="yes" id="tvY">旅だつ</button><button class="no" id="tvN">やめる</button></div>
+</div></div>
+<div class="mb" id="bulkModal"><div class="md bulk-modal">
+<h2>🛒 何を何個買う？</h2>
+<label class="bulk-field" for="bulkItem">アイテム</label>
+<select class="bulk-select" id="bulkItem"></select>
+<label class="bulk-field" for="bulkQty">個数</label>
+<input class="bulk-quantity" id="bulkQty" type="number" min="1" step="1" value="1" inputmode="numeric">
+<p class="bulk-quote" id="bulkQuote" aria-live="polite"></p>
+<p class="bulk-status" id="bulkStatus" aria-live="polite"></p>
+<div class="rw"><button class="yes" id="bulkPurchase">買う</button><button class="yes" id="bulkMax">買えるだけ買う</button></div>
+<div class="rw"><button class="no" id="bulkClose">閉じる</button></div>
+</div></div>
+<div class="mb" id="fmtModal"><div class="md">
+<h2>⚙️ 設定</h2>
+<div id="numberSettings" class="number-settings" style="display:none">
+<h3>🔢 大きな数の表示方法</h3>
+<p id="fmtMessage">無量大数を超えた光を、どの方法で表示する？<br>選んだ方法はセーブされ、あとから変更できるよ。<br><span style="font-size:11px">仏典の単位は矜羯羅・阿伽羅などを表示します。「不可説不可説転」など、現在の数値上限を超える単位には未対応です。</span></p>
+<div class="gn" id="fmtCurrent" style="display:none"></div>
+<div class="rw"><button class="yes" id="fmtBuddhist">🪷 仏典の大数単位</button></div>
+<div class="rw"><button class="yes" id="fmtScientific">🔟 10の累乗で表示</button></div>
+<div class="rw"><button class="yes" id="fmtExtended">🇯🇵「億無量大数」のように続ける</button></div>
+<div class="rw"><button class="no" id="fmtCancel" style="display:none">やめる</button></div>
+</div>
+<hr class="settings-divider" id="settingsDivider" style="display:none">
+<div class="volume-settings">
+<h3>🔊 音量設定</h3>
+<div class="rw"><button class="yes" id="soundToggle">効果音：オン</button></div>
+<label class="volume-row" for="volumeSlider">音量<input id="volumeSlider" type="range" min="0" max="100" step="1"><output id="volumeValue">100%</output></label>
+</div>
+<div class="player-id" id="playerIdDisplay"></div>
+</div></div>
+<div class="mb" id="rankModal"><div class="md rank-modal">
+<h2>🏅 ひかりあつめランキング</h2>
+<p>「ぜんぶの歴史」の光で競おう！</p>
+<div id="rankList" class="rank-list" aria-live="polite"></div>
+<p id="rankStatus" class="rank-status"></p>
+<div id="rankResult" class="rank-result"><span id="rankResultText"></span><div class="rank-actions"><button class="yes" id="rankResultBack">ランキング画面へ</button></div></div>
+<div class="rank-form" id="rankForm">
+<label for="rankName">ランキングに表示する名前（20文字まで）</label>
+<input id="rankName" type="text" maxlength="20" autocomplete="nickname" placeholder="名前を入力">
+<p>登録する点数：<b id="rankScore"></b> 光</p>
+<div class="rank-actions"><button class="yes" id="rankSubmit">登録する</button><button class="no" id="rankBack">戻る</button></div>
+</div>
+<div class="rank-actions" id="rankMainActions"><button class="yes" id="rankRegister">ランキングに登録</button><button class="no" id="rankClose">閉じる</button></div>
+</div></div>
+<script>
+(function(){
+"use strict";
+// ===== アイテム（w2:true は第2・第3の世界限定、w3:true は第3の世界限定）=====
+var ITEMS=[
+{id:"dandelion",ic:"🌼",nm:"たんぽぽ",ds:"小さな花が日差しを浴びて、じわじわ光を生む",b:15,r:0.2},
+{id:"sunflower",ic:"🌻",nm:"ひまわり",ds:"太陽の大ファン。首をふりながら光をあつめる",b:100,r:1},
+{id:"stream",ic:"🏞️",nm:"小川",ds:"きらきらひかる水面が光を反射してくれる",b:700,r:6},
+{id:"kazunryu",ic:"🐲",nm:"かずくんりゅう",ds:"かずくんりゅうが光を集めてきてくれる",b:1234,r:22},
+{id:"kazupaka",ic:"🎠",nm:"かずパカ",ds:"かずパカがはしったら、光が生まれた！",b:2345,r:29,w2:true},
+{id:"rainbow",ic:"🌈",nm:"にじ",ds:"七色の光があふれだす、とてもぜいたくな眺め",b:4200,r:30},
+{id:"firefly",ic:"🪰",nm:"ほたる",ds:"夜の庭を淡い光の粒が舞いあがる、まほうみたいな光景",b:12000,r:72},
+{id:"forest",ic:"🌲",nm:"ひかりの森",ds:"木々のあいだに差しこむ光で、森全体が輝く",b:26000,r:160},
+{id:"spring",ic:"⛲",nm:"ひかりのいずみ",ds:"大地から湧き出る光の泉。見ているだけで あたたかい",b:66000,r:430},
+{id:"aurora",ic:"🌅",nm:"朝やけ",ds:"空ぜんぶが金色に染まる、とびきりの朝",b:155000,r:900},
+{id:"shrine",ic:"⛩️",nm:"ほしの神社",ds:"夜空の星々に見守られる、光をまつる神社",b:380000,r:2250},
+{id:"milkyway",ic:"🌌",nm:"天の川",ds:"夜空に流れる星の川。そのきらめきは光の源そのもの",b:900000,r:5200},
+{id:"photon",ic:"⚡",nm:"光子",ds:"光のもと。宇宙をかけめぐり、ひかりをうみだす",b:2500000,r:14000,w2:true},
+{id:"meteorfall",ic:"🌠",nm:"流星の滝",ds:"星々が滝のように流れ落ちる、宇宙のすごい光景",b:6500000,r:34000},
+{id:"lightwall",ic:"🕳️",nm:"ひかりの壁",ds:"光をすべて吸い込んで、また吐き出す謎のくろあな",b:48000000,r:230000},
+{id:"isekai-gate",ic:"🌀",nm:"異界の扉",ds:"この先は異界の住人たちの世界。光が別の次元からあふれ出す",b:360000000,r:1800000,w3:true},
+{id:"genju",ic:"🦋",nm:"幻獣の群れ",ds:"異界の空を舞う幻獣たち。羽ばたくたびに星のかけらがちる",b:2800000000,r:13500000,w3:true},
+{id:"oukan",ic:"👑",nm:"異界の王冠",ds:"異界の王さまがまとう光の冠。すべての光を従える伝説の宝",b:22000000000,r:100000000,w3:true}];
+var LENS={ic:"🔍",nm:"ひかりあつめレンズ",ds:"1タップの光が +1 される",b:40};
+// ===== 世界設定（第3の世界：値段1945万倍・生産810万倍）=====
+var WD={1:{cm:1,rm:1,g:1.18},2:{cm:100,rm:45,g:1.22},3:{cm:19450000,rm:8100000,g:1.28}};
+var U2=2000000, U3=9999000000000000; // 第3の世界は累計9999兆光
+// ===== 状態 =====
+var S={light:0,total:0,allTotal:0,clicks:0,clickUpOwn:0,memory:0,resets:0,world:1,world2Unlocked:false,world3Unlocked:false,sound:true,volume:1,numberFormat:null,playerId:null,lastSeen:Date.now()};
+var OWN={1:{},2:{},3:{}};
+function f0(){var o={};ITEMS.forEach(function(i){o[i.id]=0});return o}
+OWN[1]=f0();OWN[2]=f0();OWN[3]=f0();
+function ow(){return OWN[S.world]}
+function wd(){return WD[S.world]}
+var KEY="hikari-atsume-game-v4";
+// 旧版（短縮名）セーブの互換変換
+var OLDID={tan:"dandelion",him:"sunflower",kaw:"stream",kzr:"kazunryu",nij:"rainbow",hta:"firefly",mor:"forest",izu:"spring",asa:"aurora",jin:"shrine",ten:"milkyway",ryu:"meteorfall",kab:"lightwall",ika1:"isekai-gate",ika2:"genju",ika3:"oukan"};
+function migrate(o){var n={};for(var k in o){n[OLDID[k]||k]=o[k]}return n}
+var OLDS={li:"light",to:"total",at:"allTotal",ck:"clicks",lo:"clickUpOwn",me:"memory",rs:"resets",w:"world",u2:"world2Unlocked",u3:"world3Unlocked",snd:"sound",ls:"lastSeen"};
+function migState(s){var n={};for(var k in s){n[OLDS[k]||k]=s[k]}return n}
+function migOwn(d){var out={1:f0(),2:f0(),3:f0()};if(!d)return out;
+if(d.dandelion!==undefined){for(var w in out)if(d[w])out[w]=Object.assign(f0(),migrate(d[w]))}
+else if(d.tan!==undefined){out[1]=Object.assign(f0(),migrate(d))}
+else{for(var w2 in out)if(d[w2])out[w2]=Object.assign(f0(),migrate(d[w2]))}
+return out}
+function sv(){try{S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify({s:S,o:OWN}))}catch(e){}}
+function cleanSoundSettings(){if(typeof S.sound!=="boolean")S.sound=true;if(typeof S.volume!=="number"||!isFinite(S.volume))S.volume=1;S.volume=Math.max(0,Math.min(1,S.volume))}
+function ld(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d){if(d.s){var ms=migState(d.s);for(var k in ms)S[k]=ms[k]}if(d.o)OWN=migOwn(d.o)}}catch(e){}cleanSoundSettings()}
+ld();
+function newPlayerId(){var c=window.crypto||window.msCrypto;if(c&&c.randomUUID)return c.randomUUID();if(c&&c.getRandomValues){var b=new Uint8Array(16);c.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var h=[];for(var i=0;i<b.length;i++)h.push(("0"+b[i].toString(16)).slice(-2));return h.slice(0,4).join("")+"-"+h.slice(4,6).join("")+"-"+h.slice(6,8).join("")+"-"+h.slice(8,10).join("")+"-"+h.slice(10).join("")}return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
+function ensurePlayerId(){if(typeof S.playerId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(S.playerId)){S.playerId=newPlayerId();sv()}}
+ensurePlayerId();
+// ===== 効果音 =====
+var AC=null;
+function au(){if(!S.sound||S.volume<=0)return false;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}}if(AC.state==="suspended")AC.resume();return true}
+function bp(f,d,t,v,w,s){var q=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,q);if(s)o.frequency.exponentialRampToValueAtTime(s,q+d);g.gain.setValueAtTime(.0001,q);g.gain.linearRampToValueAtTime(v*S.volume,q+.01);g.gain.exponentialRampToValueAtTime(.0001,q+d);o.connect(g);g.connect(AC.destination);o.start(q);o.stop(q+d+.05)}
+function sTap(){if(!au())return;var f=460+Math.random()*200;bp(f,.09,"sine",.12);bp(f*2,.05,"triangle",.04,.02)}
+function sMoon(){if(!au())return;var f=880+Math.random()*220;bp(f,.35,"sine",.09);bp(f*1.5,.5,"sine",.05,.12);bp(f*2.02,.25,"triangle",.03,.05)}
+function sCrys(){if(!au())return;var f=660+Math.random()*160;bp(f,.14,"triangle",.08);bp(f*1.25,.14,"triangle",.07,.07);bp(f*1.5,.18,"triangle",.06,.14);bp(f*2,.5,"sine",.06,.21);bp(f*2.5,.6,"sine",.05,.28)}
+function sBuy(){if(!au())return;bp(523,.1,"triangle",.12);bp(784,.14,"triangle",.12,.09)}
+function sPr(){if(!au())return;bp(659,.09,"sine",.12);bp(880,.12,"sine",.1,.08)}
+function sBo(){if(!au())return;bp(523,.09,"triangle",.11);bp(659,.09,"triangle",.11,.09);bp(784,.16,"triangle",.12,.18)}
+function sUl(){if(!au())return;bp(392,.12,"square",.07);bp(523,.12,"square",.07,.12);bp(659,.12,"square",.07,.24);bp(1046,.35,"triangle",.1,.36)}
+function sTr(){if(!au())return;bp(220,.5,"sawtooth",.06,0,880)}
+function sMo(){if(!au())return;bp(262,.45,"sine",.1);bp(330,.45,"sine",.1,.05);bp(392,.55,"sine",.1,.1)}
+function sWc(){if(!au())return;bp(587,.15,"sine",.1);bp(880,.25,"sine",.1,.15)}
+// ===== 表示（整数のみ・無量大数まで）=====
+var UN=[[68,"無量大数"],[64,"不可思議"],[60,"那由他"],[56,"阿僧祇"],[52,"恒河沙"],[48,"極"],[44,"載"],[40,"正"],[36,"澗"],[32,"溝"],[28,"穣"],[24,"秭"],[20,"垓"],[16,"京"],[12,"兆"],[8,"億"],[4,"万"]];
+var BUD=[[448,"最勝"],[224,"阿伽羅"],[112,"矜羯羅"]];
+function sci(n){var a=n.toExponential(2).split("e"),c=String(Number(a[0])),e=Number(a[1]);return c+"×10^"+e}
+function buddhist(n){var e=Math.floor(Math.log(n)/Math.LN10);for(var i=0;i<BUD.length;i++){var unit=Math.pow(10,BUD[i][0]);if(e>=BUD[i][0]&&e-BUD[i][0]<4)return String(Number((n/unit).toPrecision(3)))+BUD[i][1]}return sci(n)}
+function fmExtended(n){
+var m=Math.floor(n),r="",e=Math.floor(Math.log(m)/Math.LN10/4)*4,precision=m*2.220446049250313e-16;
+while(Math.pow(10,e)>m)e-=4;
+while(Math.pow(10,e+4)<=m)e+=4;
+function take(unit,name){
+var ratio=m/unit,d=Math.floor(ratio),tol=Math.max(1,Math.abs(ratio))*2.220446049250313e-16*2;
+if(ratio-d>1-tol)d++;
+if(d>0){r+=d.toLocaleString("ja-JP")+name;m-=d*unit;if(Math.abs(m)<precision)m=0}
+}
+for(;e>=68;e-=4){
+var b=Math.pow(10,e),block=Math.floor(e/68),rem=e%68,prefix="";
+if(rem)for(var j=0;j<UN.length;j++)if(UN[j][0]===rem){prefix=UN[j][1];break}
+take(b,prefix+Array(block+1).join("無量大数"));
+}
+for(var i=1;i<UN.length;i++)take(Math.pow(10,UN[i][0]),UN[i][1]);
+if(m>0)r+=String(Math.floor(m)).padStart(4,"0");
+return r||"0"
+}
+function fm(n){if(!isFinite(n))return"数値上限超過";if(n>1e68){return S.numberFormat==="buddhist"?buddhist(n):S.numberFormat==="extended"?fmExtended(n):sci(n)}n=Math.floor(n);var r="",m=n;for(var i=0;i<UN.length;i++){var b=Math.pow(10,UN[i][0]),d=Math.floor(m/b);if(d>0){r+=d.toLocaleString("ja-JP")+UN[i][1];m-=d*b}}if(n<100000000&&m>0)r+=(r?String(m).padStart(4,"0"):m.toLocaleString("ja-JP"));return r===""?n.toLocaleString("ja-JP"):r}
+function fr(n){return n>=10000?fm(n):(Math.round(n*10)/10).toString()}
+function fp(n){return n>=10000?fm(n):Math.floor(n*10)/10===n?fm(n):(Math.floor(n*10)/10).toString()}
+// ===== 計算 =====
+function cost(i){return Math.floor(i.b*wd().cm*Math.pow(wd().g,ow()[i.id]))}
+function lcost(){return Math.floor(LENS.b*Math.pow(1.7,S.clickUpOwn))}
+function mm(){return 1+S.memory*.1}
+function pb(){return Math.floor(Math.sqrt(S.clicks/20))}
+function npc(){return 20*Math.pow(pb()+1,2)}
+function im(i){return 1+Math.floor(ow()[i.id]/5)*.05}
+function gb(){return Math.floor(Math.sqrt(S.total/40))}
+function cpow(){return (1+S.clickUpOwn+gb()+pb())*mm()}
+// 今いる世界での、アイテム1個あたりの生産量（ショップ表示用）
+function ur(i){return i.r*wd().rm*im(i)*mm()}
+// ★ぜんぶの世界の庭が、いつも同時に光を生む
+// どの世界にいても、3つの世界すべての生産量を合計する
+function psec(){
+var t=0;
+for(var w=1;w<=3;w++){
+if(w===2&&!S.world2Unlocked)continue; // まだ行けない世界は除外
+if(w===3&&!S.world3Unlocked)continue;
+var d=WD[w],o=OWN[w];
+ITEMS.forEach(function(i){
+if(i.w2&&w===1)return; // 第2世界限定アイテムは第1世界では生産しない
+if(i.w3&&w!==3)return; // 異界限定アイテムは異界でのみ
+var bon=1+Math.floor(o[i.id]/5)*.05; // まとめ買いボーナス
+t+=i.r*d.rm*bon*mm()*o[i.id];
+});
+}
+return t}
+function mg(){return Math.floor(Math.sqrt(S.total/300))}
+// ===== DOM =====
+var E=function(id){return document.getElementById(id)};
+var fmtModal=E("fmtModal"),fmtPromptShown=false;
+var eL=E("li"),eR=E("rs"),eC=E("cp"),eT=E("tt"),eA=E("at"),eSh=E("shop"),eSu=E("sun"),eGa=E("ga"),eCP=E("cP"),eCM=E("cM"),eTD=E("td"),eMB=E("mb"),eGI=E("gi"),eTV=E("tv"),eTVD=E("tvD");
+var eG1=E("gW1"),eG2=E("gW2"),eG3=E("gW3");
+var eTtl=E("ttl"),eSub=E("sub2"),eGT=E("gt"),eST=E("stt"),eFC=E("fc"),eRays=E("rays");
+for(var r=0;r<12;r++){var ra=document.createElement("div");ra.className="ray";ra.style.transform="rotate("+r*30+"deg)";eRays.appendChild(ra)}
+var sb=E("stars");for(var s=0;s<40;s++){var st2=document.createElement("div");st2.className="star";st2.style.left=Math.random()*100+"%";st2.style.top=Math.random()*60+"%";st2.style.animationDelay=Math.random()*3+"s";sb.appendChild(st2)}
+function hasReachedLargeNumbers(){return Math.max(S.light,S.total,S.allTotal)>1e68}
+function openFormatDialog(){var has=S.numberFormat==="buddhist"||S.numberFormat==="scientific"||S.numberFormat==="extended",showNumber=hasReachedLargeNumbers();E("numberSettings").style.display=showNumber?"block":"none";E("settingsDivider").style.display=showNumber?"block":"none";E("fmtCancel").style.display=showNumber&&has?"":"none";E("fmtCurrent").style.display=showNumber&&has?"block":"none";E("fmtCurrent").textContent=showNumber&&has?"現在の表示："+(S.numberFormat==="buddhist"?"仏典の大数単位":S.numberFormat==="extended"?"日本の単位を続ける":"10の累乗"):"";E("soundToggle").textContent=S.sound?"効果音：オン 🔊":"効果音：オフ 🔇";E("volumeSlider").value=Math.round(S.volume*100);E("volumeValue").textContent=Math.round(S.volume*100)+"%";E("playerIdDisplay").textContent="あなたのID: "+S.playerId;fmtModal.classList.add("on")}
+function chooseFormat(mode){S.numberFormat=mode;fmtPromptShown=true;fmtModal.classList.remove("on");sv();ui();toast("🔢 大きな数の表示方法を保存したよ")}
+E("numFmtBtn").addEventListener("click",openFormatDialog);
+E("soundToggle").addEventListener("click",function(){S.sound=!S.sound;E("soundToggle").textContent=S.sound?"効果音：オン 🔊":"効果音：オフ 🔇";sv();if(S.sound)sPr()});
+E("volumeSlider").addEventListener("input",function(){S.volume=Number(E("volumeSlider").value)/100;E("volumeValue").textContent=Math.round(S.volume*100)+"%"});
+E("volumeSlider").addEventListener("change",function(){sv();if(S.sound&&S.volume>0)sPr()});
+E("fmtBuddhist").addEventListener("click",function(){chooseFormat("buddhist")});
+E("fmtScientific").addEventListener("click",function(){chooseFormat("scientific")});
+E("fmtExtended").addEventListener("click",function(){chooseFormat("extended")});
+E("fmtCancel").addEventListener("click",function(){fmtModal.classList.remove("on")});
+fmtModal.addEventListener("click",function(e){if(e.target===fmtModal&&(!hasReachedLargeNumbers()||S.numberFormat==="buddhist"||S.numberFormat==="scientific"||S.numberFormat==="extended"))fmtModal.classList.remove("on")});
+// ===== Google Apps Script スプレッドシートランキング =====
+var rankModal=E("rankModal"),rankList=E("rankList"),rankStatus=E("rankStatus"),rankForm=E("rankForm"),rankResult=E("rankResult"),rankMainActions=E("rankMainActions");
+function rankPlainScore(n){n=Math.floor(n);if(!isFinite(n)||n<0)throw new Error("点数が正しくありません。");var s=String(n),m=s.match(/^(\d+)(?:\.(\d+))?e([+-]?\d+)$/i);if(!m)return s;var digits=m[1]+(m[2]||""),pos=m[1].length+Number(m[3]);if(pos>=digits.length)return digits+Array(pos-digits.length+1).join("0");if(pos<=0)return"0";return digits.slice(0,pos)}
+function rankScoreNumber(row){var n=Number(row.score);return isFinite(n)?n:Infinity}
+function renderRanking(rows){rankList.textContent="";
+if(!rows.length){rankStatus.textContent="まだランキング記録がありません。最初の記録を登録しよう！";return}
+rankStatus.textContent="上位100件を表示しています";var previous=null,place=0;
+rows.forEach(function(row,index){var score=rankScoreNumber(row);if(typeof row.place==="number")place=row.place;else{if(index===0||score!==previous)place=index+1;previous=score}
+var line=document.createElement("div");line.className="rank-row";var rank=document.createElement("span");rank.className="rank-place";rank.textContent=place+"位";var name=document.createElement("span");name.className="rank-name";name.textContent=String(row.nickname);var points=document.createElement("span");points.className="rank-score";points.textContent=fm(score)+" 光";line.appendChild(rank);line.appendChild(name);line.appendChild(points);rankList.appendChild(line)});
+}
+function rankErrorMessage(error){return error&&error.message?error.message:"ランキングの通信に失敗しました。時間をおいてもう一度試してください。"}
+function loadRanking(){rankList.textContent="";rankStatus.textContent="ランキングを読み込み中…";E("rankRegister").disabled=true;
+google.script.run.withSuccessHandler(function(rows){E("rankRegister").disabled=false;renderRanking(rows||[])}).withFailureHandler(function(error){E("rankRegister").disabled=false;rankStatus.textContent=rankErrorMessage(error)}).getLeaderboard()}
+function openRanking(){rankForm.style.display="none";rankResult.style.display="none";rankMainActions.style.display="flex";E("rankName").value="";rankModal.classList.add("on");loadRanking()}
+E("rankBtn").addEventListener("click",openRanking);
+E("rankClose").addEventListener("click",function(){rankModal.classList.remove("on")});
+E("rankBack").addEventListener("click",function(){rankForm.style.display="none";rankMainActions.style.display="flex";rankStatus.textContent=""});
+E("rankModal").addEventListener("click",function(e){if(e.target===rankModal)rankModal.classList.remove("on")});
+E("rankRegister").addEventListener("click",function(){rankStatus.textContent="";rankResult.style.display="none";rankMainActions.style.display="none";rankForm.style.display="block";E("rankScore").textContent=fm(S.allTotal);E("rankName").focus()});
+E("rankResultBack").addEventListener("click",function(){rankResult.style.display="none";rankMainActions.style.display="flex";rankStatus.textContent="登録した記録をランキングに反映しました。"});
+E("rankSubmit").addEventListener("click",async function(){var name=E("rankName").value.trim(),length=Array.from(name).length;
+if(!name){rankStatus.textContent="名前を入力してください。";E("rankName").focus();return}
+if(length>20||/[\u0000-\u001f\u007f]/.test(name)){rankStatus.textContent="名前は1〜20文字で入力してください。";E("rankName").focus();return}
+var score;try{score=rankPlainScore(S.allTotal)}catch(e){rankStatus.textContent=e.message;return}
+var submit=E("rankSubmit");submit.disabled=true;rankStatus.textContent="ランキングに登録中…";
+google.script.run.withSuccessHandler(function(result){submit.disabled=false;rankResult.style.display="block";E("rankResultText").textContent="登録完了！ "+name+" さんは "+result.place+"位です。";rankForm.style.display="none";rankMainActions.style.display="none";rankStatus.textContent="";renderRanking(result.rows||[]);rankStatus.textContent="登録完了！"}).withFailureHandler(function(error){submit.disabled=false;rankStatus.textContent=rankErrorMessage(error)}).submitScore(S.playerId,name,score)});
+// ===== ショップ =====
+var BTN=[];
+function mk(def,cu){var b=document.createElement("button");b.className="it";b.innerHTML='<span class="ow"></span><div class="tp"><span class="ic">'+def.ic+'</span><span class="nm">'+def.nm+'</span></div><div class="ds">'+def.ds+'</div><div class="pd" style="display:none"></div><div class="cs">☀ <span class="cv"></span> 光</div>';b.addEventListener("click",function(e){e.stopPropagation();buy(def,cu)});eSh.appendChild(b);BTN.push({b:b,d:def,cu:cu})}
+mk(LENS,true);ITEMS.forEach(function(i){mk(i,false)});
+function buy(d,cu){var c=cu?lcost():cost(d);if(S.light<c)return;S.light-=c;if(cu)S.clickUpOwn++;else ow()[d.id]++;sBuy();dirty=true;ui();sv()}
+var bulkModal=E("bulkModal"),bulkItem=E("bulkItem"),bulkQty=E("bulkQty"),bulkQuote=E("bulkQuote"),bulkStatus=E("bulkStatus");
+function bulkEntries(){var list=[{d:LENS,cu:true}];ITEMS.forEach(function(i){if((i.w2&&S.world===1)||(i.w3&&S.world!==3))return;list.push({d:i,cu:false})});return list}
+function bulkKey(entry){return entry.cu?"lens":"item:"+entry.d.id}
+function selectedBulkEntry(){var key=bulkItem.value,list=bulkEntries();for(var i=0;i<list.length;i++)if(bulkKey(list[i])===key)return list[i];return null}
+function refreshBulkItems(){
+var selected=bulkItem.value,entries=bulkEntries();bulkItem.textContent="";
+entries.forEach(function(entry){var option=document.createElement("option");option.value=bulkKey(entry);option.textContent=entry.d.ic+" "+entry.d.nm;bulkItem.appendChild(option)});
+var found=false;for(var i=0;i<entries.length;i++)if(bulkKey(entries[i])===selected)found=true;
+bulkItem.value=found?selected:entries.length?bulkKey(entries[0]):"";
+}
+function bulkPriceAt(entry,offset){
+var owned=Number(entry.cu?S.clickUpOwn:ow()[entry.d.id]);
+if(!isFinite(owned)||owned<0)return NaN;
+if(entry.cu)return Math.floor(LENS.b*Math.pow(1.7,owned+offset));
+return Math.floor(entry.d.b*wd().cm*Math.pow(wd().g,owned+offset))
+}
+function bulkCalculate(entry,quantity,maxMode){
+if(!entry||typeof S.light!=="number"||!isFinite(S.light))return{valid:false,count:0,total:0};
+var total=0,count=0,limit=maxMode?9007199254740991:quantity;
+while(count<limit){
+var price=bulkPriceAt(entry,count);
+if(!isFinite(price)||price<=0)return maxMode&&count>0?{valid:true,count:count,total:total}:{valid:false,count:count,total:total};
+if(price>S.light-total)return maxMode?{valid:true,count:count,total:total}:{valid:true,affordable:false,count:count,total:total};
+total+=price;count++;
+}
+return{valid:true,affordable:true,count:count,total:total}
+}
+function setBulkStatus(message,isError){bulkStatus.textContent=message;bulkStatus.classList.toggle("is-error",!!isError)}
+function updateBulkQuote(){
+var entry=selectedBulkEntry(),quantity=Number(bulkQty.value);
+bulkQuote.textContent="";
+if(!entry){setBulkStatus("買えるアイテムが見つからないよ。",true);return}
+if(!isFinite(quantity)||quantity<1||Math.floor(quantity)!==quantity||quantity>9007199254740991){setBulkStatus("個数は1以上の整数を入力してね。",true);return}
+var result=bulkCalculate(entry,quantity,false);
+if(!result.valid){setBulkStatus("この個数の価格を計算できないよ。",true);return}
+if(!result.affordable){setBulkStatus("光がたりないよ",true);return}
+bulkQuote.textContent="合計："+fm(result.total)+" 光";
+setBulkStatus("",false)
+}
+function openBulkDialog(){refreshBulkItems();bulkQty.value="1";updateBulkQuote();bulkModal.classList.add("on")}
+function performBulkPurchase(maxMode){
+var entry=selectedBulkEntry(),quantity=Number(bulkQty.value);
+if(!entry){setBulkStatus("買えるアイテムが見つからないよ。",true);return}
+if(!maxMode&&(!isFinite(quantity)||quantity<1||Math.floor(quantity)!==quantity||quantity>9007199254740991)){setBulkStatus("個数は1以上の整数を入力してね。",true);return}
+var result=bulkCalculate(entry,quantity,maxMode);
+if(!result.valid){setBulkStatus("この個数の価格を計算できないよ。",true);return}
+if(!result.count){setBulkStatus("光がたりないよ",true);return}
+if(!maxMode&&!result.affordable){setBulkStatus("光がたりないよ",true);return}
+S.light-=result.total;
+if(entry.cu)S.clickUpOwn+=result.count;else ow()[entry.d.id]+=result.count;
+if(maxMode)bulkQty.value=String(result.count);
+sBuy();dirty=true;ui();sv();bulkModal.classList.remove("on");
+toast(entry.d.nm+"を "+result.count+"個買ったよ！")
+}
+E("bulkBuyBtn").addEventListener("click",openBulkDialog);
+bulkItem.addEventListener("change",updateBulkQuote);
+bulkQty.addEventListener("input",updateBulkQuote);
+E("bulkPurchase").addEventListener("click",function(){performBulkPurchase(false)});
+E("bulkMax").addEventListener("click",function(){performBulkPurchase(true)});
+E("bulkClose").addEventListener("click",function(){bulkModal.classList.remove("on")});
+bulkModal.addEventListener("click",function(e){if(e.target===bulkModal)bulkModal.classList.remove("on")});
+// ===== 庭 =====
+var dirty=true,pP=pb(),pM={};ITEMS.forEach(function(i){pM[i.id]=Math.floor(ow()[i.id]/5)});
+function garden(){var o=ow(),any=false,h='<div class="pl">';ITEMS.forEach(function(i){if(i.w2&&S.world===1)return;if(i.w3&&S.world!==3)return;var n=o[i.id];if(n<=0)return;any=true;var sh=Math.min(n,10);for(var k=0;k<sh;k++)h+='<span class="sp">'+i.ic+'</span>';if(n>sh)h+='<span class="sp" style="font-size:15px">…</span>';h+='<span class="pb">'+i.nm+' ×'+n+'</span>'});h+='</div>';
+if(!any)h='<div class="ge">'+(S.world===3?"ここはまだ 何もない異界の大地 🗺️<br>異界の光で、たんぽぽを育ててみよう！":S.world===2?"ここはまだ 何もない星の草原 🌌<br>この世界の光で、たんぽぽを育ててみよう！":"まだ何も咲いていない草地です 🌱<br>下のショップで、たんぽぽを育ててみよう！")+'</div>';
+eGa.innerHTML=h}
+// ===== 世界の見た目 =====
+function look(){document.body.className=S.world===3?"w3":S.world===2?"w2":"";var t=[["☀ ひかりあつめゲーム 🌱","太陽をタップして、やさしく輝く光をあつめよう","🏡 あなたの庭","🌱 光をつかって、自然をそだてよう","☀️"],["🌙 ひかりあつめゲーム 🌠","お月さまをタップして、やさしく輝く光をあつめよう","🌠 第2の世界の庭","✨ 星の光をつかって、そだてよう","🌙"],["🔮 ひかりあつめゲーム 🗺️","水晶球をタップして、異界の光をあつめよう","🗺️ 異界の庭","✨ 異界の光で、そだてよう","🔮"]][S.world-1];
+eTtl.textContent=t[0];eSub.textContent=t[1];eGT.textContent=t[2];eST.textContent=t[3];eFC.textContent=t[4]}
+// ===== 世界移動（行き先をはっきり管理）=====
+var pendingTarget=null; // 確認画面で「旅だつ」を押した時の行き先
+function travel(target){S.world=target;dirty=true;look();ui();sv();sTr();
+toast(target===3?"🗺️ 異界に到着！光の水晶球の世界へ ようこそ":target===2?"🌙 第2の世界に到着！お月さまの庭へ ようこそ":"🌱 第1の世界に もどってきたよ")}
+function askTravel(target){
+if(target===2){
+eTVD.innerHTML="第2の世界は、<b>天の川よりずっと先</b>の世界。<br>💡 値段は <b>100倍</b>、生産量は <b>45倍</b>。<br>🌟 おもいでの光のボーナスは、ちゃんと持っていけるよ。<div style='font-size:11px;opacity:.7;margin-top:6px'>※ 育てた庭は世界ごとに別々に残るよ</div>";E("tvT").textContent="🌌 第2の世界へ 旅だつ？";}
+else if(target===3){
+eTVD.innerHTML="第3の世界「異界」は、<b>想像をこえた彼方</b>の世界。<br>💡 値段は <b>1945万倍</b>、生産量は <b>810万倍</b>。<br>🔮 天体は太陽でも月でもない「ひかりの水晶球」。押すと魔法の音がするよ。<br>🦋 ここでしか買えない<b>異界限定アイテム</b>も待ってるよ。<div style='font-size:11px;opacity:.7;margin-top:6px'>※ 育てた庭は世界ごとに別々に残るよ</div>";E("tvT").textContent="🗺️ 第3の世界（異界）へ 旅だつ？";}
+pendingTarget=target;eTV.classList.add("on")}
+eG1.addEventListener("click",function(){travel(1)});
+eG2.addEventListener("click",function(){if(S.world===3){travel(2);return}if(!S.world2Unlocked)return;askTravel(2)});
+eG3.addEventListener("click",function(){if(!S.world2Unlocked)return;askTravel(3)});
+E("tvN").addEventListener("click",function(){eTV.classList.remove("on");pendingTarget=null});
+eTV.addEventListener("click",function(e){if(e.target===eTV){eTV.classList.remove("on");pendingTarget=null}});
+E("tvY").addEventListener("click",function(){eTV.classList.remove("on");if(pendingTarget)travel(pendingTarget);pendingTarget=null});
+// ===== UI更新 =====
+function ui(){
+eL.textContent=fm(S.light);eR.textContent=fr(psec())+"/s";eC.textContent="+"+fp(cpow());eT.textContent=fm(S.total);eA.textContent=fm(S.allTotal);
+if(!fmtPromptShown&&S.numberFormat!=="buddhist"&&S.numberFormat!=="scientific"&&S.numberFormat!=="extended"&&Math.max(S.light,S.total,S.allTotal)>1e68){fmtPromptShown=true;openFormatDialog()}
+var p=pb();
+if(p>0){eCP.style.display="inline-block";eCP.textContent="💪 タップれんしゅう +"+p+"（次の+1まで あと"+Math.max(0,Math.ceil(npc()-S.clicks))+"タップ）"}
+if(S.memory>0){eCM.style.display="inline-block";eCM.textContent="🌟 おもいでの光 ×"+S.memory+"（ぜんぶの光 +"+S.memory*10+"%）"}
+var mm2=mm();eTD.innerHTML="👆 1タップの光 ＝ （基本1 ＋ 🔍レンズ"+(S.clickUpOwn>0?"+"+S.clickUpOwn:"なし")+" ＋ ✨けいけん"+(gb()>0?"+"+gb():"なし")+" ＋ 💪れんしゅう"+(p>0?"+"+p:"なし")+"）"+(mm2>1?" × 🌟おもいで "+Math.round(mm2*100)+"% ＝ <b>"+fp(cpow())+"</b>":" ＝ <b>"+fp(cpow())+"</b>");
+if(p>pP){toast("💪 れんしゅうのおかえで、タップの基本の光が +1 された！".replace("かえで","かげで"));sPr();pP=p}
+if(!S.world2Unlocked&&S.allTotal>=U2){S.world2Unlocked=true;toast("🌌 200万光 たまった！「第2の世界への扉」が開いたよ！");sUl()}
+if(!S.world3Unlocked&&S.allTotal>=U3){S.world3Unlocked=true;toast("🗺️ 9999兆光 たまった！「異界への扉」が開いたよ！");sUl()}
+// --- 世界ごとの移動ボタン ---
+eG1.style.display=S.world===1?"none":"block";
+if(S.world!==1)eG1.textContent="🌱 第1の世界へ もどる";
+if(S.world===1){eG2.style.display="block";
+if(!S.world2Unlocked){eG2.disabled=true;eG2.textContent="🔒 第2の世界への扉（ぜんぶの歴史 "+fm(S.allTotal)+" / 200万 光）"}
+else{eG2.disabled=false;eG2.textContent="🌌 第2の世界へ 旅だつ"}}
+else{eG2.style.display=S.world===3?"block":"none";if(S.world===3)eG2.textContent="🌙 第2の世界へ もどる"}
+if(S.world===3){eG3.style.display="none"}
+else if(!S.world2Unlocked){eG3.style.display="none"}
+else{eG3.style.display="block";
+if(!S.world3Unlocked){eG3.disabled=true;eG3.textContent="🔒 異界への扉（ぜんぶの歴史 "+fm(S.allTotal)+" / "+fm(U3)+" 光）"}
+else{eG3.disabled=false;eG3.textContent="🗺️ 第3の世界（異界）へ 旅だつ"}}
+if(dirty){garden();dirty=false}
+BTN.forEach(function(x){
+var hide=(x.d.w2&&S.world===1)||(x.d.w3&&S.world!==3);
+x.b.style.display=hide?"none":"";
+if(hide)return;
+var c=x.cu?lcost():cost(x.d),n=x.cu?S.clickUpOwn:ow()[x.d.id];
+x.b.querySelector(".cv").textContent=fm(c);x.b.querySelector(".ow").textContent=n>0?"× "+n:"";
+if(!x.cu){var bl=Math.floor(n/5),h="🌿 1個あたり <b>+"+fr(ur(x.d))+"/s</b>";if(bl>0)h+='<br>🎁 ボーナス +'+bl*5+"%";
+if(n>0)h+='<br>いま '+n+"個で 合計 <b>+"+fr(ur(x.d)*n)+"/s</b> うみだしてるよ<br>🎁 次のボーナスまで あと "+(5-n%5)+"個";
+x.b.querySelector(".pd").innerHTML=h;x.b.querySelector(".pd").style.display="block";
+if(bl>pM[x.d.id]){toast("🎁 "+x.d.nm+" が"+bl*5+"個そろった！生産量が +"+bl*5+"% されたよ");sBo();pM[x.d.id]=bl}}
+x.b.disabled=S.light<c});
+}
+// ===== 放置収益 =====
+var MAXH=24,wTO=null;
+function off(){if(typeof S.lastSeen!=="number"||!isFinite(S.lastSeen))return;var el=(Date.now()-S.lastSeen)/1000,g=psec()*Math.min(el,MAXH*3600);if(g<1)return;S.light+=g;S.total+=g;S.allTotal+=g;var es=Math.min(el,MAXH*3600),h=Math.floor(es/3600),m=Math.floor(es%3600/60),dur=h>0?h+"時間"+(m>0?m+"分":""):(m>0?m+"分":Math.floor(es)+"秒");
+var msg="おかえり！あなたがいない間の "+dur+(el>MAXH*3600?"（上限24時間ぶん）":"")+" で、<b>ぜんぶの世界の庭のみんな</b>が <b>+"+fm(g)+" 光</b> あつめてくれたよ ☀";
+if(wTO)clearTimeout(wTO);wTO=setTimeout(function(){toastL(msg);sWc()},3500);sv()}
+// ===== メインループ =====
+var lt=Date.now();
+setInterval(function(){var n=Date.now(),dt=(n-lt)/1000;lt=n;var g=psec()*dt;if(g>0){S.light+=g;S.total+=g;S.allTotal+=g}ui()},200);
+setInterval(sv,5000);
+addEventListener("beforeunload",sv);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")off();else sv()});
+// ===== タップ =====
+function tap(e){var p=cpow();S.light+=p;S.total+=p;S.allTotal+=p;S.clicks++;
+if(S.world===3)sCrys();else if(S.world===2)sMoon();else sTap();
+var x=e.clientX,y=e.clientY,pp=document.createElement("div");pp.className="pop";pp.textContent="+"+fp(p)+" ✨";pp.style.left=x+"px";pp.style.top=y+"px";document.body.appendChild(pp);setTimeout(function(){pp.remove()},1000);
+for(var i=0;i<6;i++){var sp=document.createElement("div");sp.className="spark";var ag=Math.random()*Math.PI*2,ds2=34+Math.random()*44;sp.style.setProperty("--dx",Math.cos(ag)*ds2+"px");sp.style.setProperty("--dy",Math.sin(ag)*ds2+"px");sp.style.left=x+"px";sp.style.top=y+"px";document.body.appendChild(sp);setTimeout(function(s){return function(){s.remove()}}(sp),720)}
+if(S.clicks%37===0)toast(["いい調子！🌱","光があたたかいね ☀","ゆっくりでいいんだよ 🍃","きらきら～ ✨"][Math.floor(Math.random()*4)]);
+ui();sv()}
+eSu.addEventListener("pointerdown",tap);
+// ===== リセット =====
+E("rsb").addEventListener("click",function(){var g=mg();
+eGI.innerHTML=g<1?"⭐ まだ おもいでの光は もらえないみたい…<br><span style='font-size:12px'>もっと光をあつめてから、またきてね（目安：300光で1つ）</span>":"🌟 おもいでの光を <b>+"+g+"</b> ゲット！<br><span style='font-size:12px'>リセット後、ぜんぶの光が いまの <b>+"+g*10+"%</b>（おもいで合計 "+((S.memory+g)*10+100)+"%）になるよ</span>";
+eMB.classList.add("on")});
+E("rn").addEventListener("click",function(){eMB.classList.remove("on")});
+eMB.addEventListener("click",function(e){if(e.target===eMB)eMB.classList.remove("on")});
+E("ry").addEventListener("click",function(){S.memory+=mg();S.resets++;S.light=0;S.total=0;S.clicks=0;S.clickUpOwn=0;OWN[1]=f0();OWN[2]=f0();OWN[3]=f0();pP=0;ITEMS.forEach(function(i){pM[i.id]=0});dirty=true;sv();ui();sMo();eMB.classList.remove("on")});
+// ===== 書き出し/読み込み =====
+E("exb").addEventListener("click",function(){try{sv();var d=new Date(),stamp=""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);var bl=new Blob([JSON.stringify({app:"hikari-atsume-game",ver:4,s:S,o:OWN,exp:Date.now()})],{type:"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="ひかりあつめゲーム_セーブデータ_"+stamp+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);toast("💾 セーブデータを書き出したよ！");sBo()}catch(e){toast("⚠️ 書き出しに失敗しちゃった…")} });
+E("imb").addEventListener("click",function(){E("imp").value="";E("imp").click()});
+E("imp").addEventListener("change",function(){var f=E("imp").files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(!d||d.app!=="hikari-atsume-game"||!d.s){toast("⚠️ このファイルは「ひかりあつめゲーム」のセーブデータじゃないみたい…");return}
+S.sound=true;S.volume=1;S.numberFormat=null;var ms=migState(d.s);S.playerId=typeof ms.playerId==="string"?ms.playerId:null;for(var k in ms)S[k]=ms[k];if(S.numberFormat!=="buddhist"&&S.numberFormat!=="scientific"&&S.numberFormat!=="extended")S.numberFormat=null;cleanSoundSettings();ensurePlayerId();
+OWN=migOwn(d.o);
+pP=pb();ITEMS.forEach(function(i){pM[i.id]=Math.floor(ow()[i.id]/5)});dirty=true;look();fmtPromptShown=!!S.numberFormat;fmtModal.classList.remove("on");ui();sv();toast("✅ セーブデータを読み込んだよ！");sUl()}catch(e){toast("⚠️ 読み込みに失敗しちゃった…ファイルが壊れてるかも")}};rd.readAsText(f)});
+// ===== トースト（常に1枚）=====
+function showT(el,d){document.querySelectorAll(".toast").forEach(function(t){t.remove()});document.body.appendChild(el);setTimeout(function(){el.remove()},d)}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;showT(t,3000)}
+function toastL(m){var t=document.createElement("div");t.className="toast lg";t.innerHTML=m;showT(t,6000)}
+look();dirty=true;ui();off();
+})();
+</script>
+</body>
+</html>
